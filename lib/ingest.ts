@@ -137,16 +137,17 @@ export function ingestSession(
   for (const item of chatHistory || []) {
     if (!item.exchange) continue;
 
-    const { sequenceId, finishedAt, completed, exchange, changedFiles } = item;
+    const { sequenceId, finishedAt, startedAt, completed, exchange, changedFiles } = item;
 
     // Insert exchange
     run(
-      `INSERT INTO exchanges (session_id, sequence_id, finished_at, completed, request_message, response_text)
-       VALUES (?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO exchanges (session_id, sequence_id, finished_at, started_at, completed, request_message, response_text)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
       [
         sessionId,
         sequenceId || 0,
         finishedAt || "",
+        startedAt || "",
         completed ? 1 : 0,
         exchange.request_message || "",
         exchange.response_text || "",
@@ -157,17 +158,21 @@ export function ingestSession(
     const responseNodes = exchange.response_nodes || [];
     for (const node of responseNodes) {
       if (node.tool_use) {
+        const tu = node.tool_use;
+        const cli = extractCliFromInput(tu.tool_name || "", tu.input_json || "");
         run(
-          `INSERT INTO tool_invocations (session_id, sequence_id, tool_name, input_json, is_error, return_code, output_preview)
-           VALUES (?, ?, ?, ?, ?, ?, ?)`,
+          `INSERT INTO tool_invocations (session_id, sequence_id, tool_name, input_json, is_error, return_code, output_preview, tool_use_id, cli_command)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
           [
             sessionId,
             sequenceId || 0,
-            node.tool_use.tool_name || "unknown",
-            node.tool_use.input_json || "",
+            tu.tool_name || "unknown",
+            tu.input_json || "",
             0,
             0,
             "",
+            tu.tool_use_id || null,
+            cli,
           ]
         );
       }
@@ -180,8 +185,8 @@ export function ingestSession(
         const result = node.tool_result_node;
         const returnCode = extractReturnCode(result.content || "");
         run(
-          `INSERT INTO tool_invocations (session_id, sequence_id, tool_name, input_json, is_error, return_code, output_preview)
-           VALUES (?, ?, ?, ?, ?, ?, ?)`,
+          `INSERT INTO tool_invocations (session_id, sequence_id, tool_name, input_json, is_error, return_code, output_preview, tool_use_id)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
           [
             sessionId,
             sequenceId || 0,
@@ -190,6 +195,7 @@ export function ingestSession(
             result.is_error ? 1 : 0,
             returnCode || 0,
             (result.content || "").substring(0, 500),
+            result.tool_use_id || null,
           ]
         );
       }
@@ -259,5 +265,23 @@ export async function ingestAll(): Promise<{
   }
 
   return { total: files.length, ingested, skipped };
+}
+
+function extractCliFromInput(toolName: string, inputJson: string): string | null {
+  try {
+    const obj = inputJson ? JSON.parse(inputJson) : null;
+    if (!obj) return null;
+    // Common CLI-related tools in Augment sessions
+    if (toolName === "launch-process" && typeof obj.command === "string") {
+      return obj.command;
+    }
+    if (toolName === "write-process" && typeof obj.input_text === "string") {
+      // This may include commands typed into an existing terminal
+      return obj.input_text;
+    }
+    return null;
+  } catch {
+    return null;
+  }
 }
 

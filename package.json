@@ -1,7 +1,24 @@
 {
   "name": "auggie-analytics",
   "version": "0.1.0",
-  "private": true,
+  "description": "A comprehensive analytics dashboard for Augment Code AI assistant usage with LLM-powered insights",
+  "author": "Augment Analytics Contributors",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/auggie-analytics.git"
+  },
+  "keywords": [
+    "augment",
+    "analytics",
+    "dashboard",
+    "ai",
+    "coding-assistant",
+    "productivity",
+    "nextjs",
+    "sqlite",
+    "llm"
+  ],
   "scripts": {
     "dev": "next dev --turbopack",
     "build": "next build --turbopack",
@@ -19,6 +36,7 @@
   "devDependencies": {
     "@eslint/eslintrc": "^3",
     "@tailwindcss/postcss": "^4",
+    "@types/better-sqlite3": "^7.6.13",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
@@ -26,5 +44,8 @@
     "eslint-config-next": "15.5.4",
     "tailwindcss": "^4",
     "typescript": "^5"
+  },
+  "engines": {
+    "node": ">=20.0.0"
   }
 }
