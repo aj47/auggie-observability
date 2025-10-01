@@ -36,11 +36,10 @@ export default function Home() {
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center p-8">
       <div className="max-w-2xl w-full bg-white rounded-2xl shadow-xl p-8">
         <h1 className="text-4xl font-bold text-gray-900 mb-2">
-          Augment Analytics
+          🤖 Auggie Observability
         </h1>
         <p className="text-gray-600 mb-8">
-          Analyze your Augment Code AI assistant usage and gain insights into
-          your coding patterns.
+          AI coding agent insights and analytics for engineering teams
         </p>
 
         <div className="space-y-4">
@@ -93,16 +92,20 @@ export default function Home() {
               <span>Sessions per day and activity trends</span>
             </li>
             <li className="flex items-start">
-              <span className="text-blue-600 mr-2">⏱️</span>
-              <span>Session duration analysis</span>
+              <span className="text-blue-600 mr-2">🛠️</span>
+              <span>Tool usage statistics and patterns</span>
             </li>
             <li className="flex items-start">
-              <span className="text-blue-600 mr-2">🛠️</span>
-              <span>Tool usage statistics</span>
+              <span className="text-blue-600 mr-2">🤖</span>
+              <span>AI-powered insights on prompt types and task categories</span>
+            </li>
+            <li className="flex items-start">
+              <span className="text-blue-600 mr-2">✨</span>
+              <span>Success/failure analysis - what works and what doesn't</span>
             </li>
             <li className="flex items-start">
               <span className="text-blue-600 mr-2">💡</span>
-              <span>Productivity insights and patterns</span>
+              <span>Actionable recommendations for team productivity</span>
             </li>
           </ul>
         </div>

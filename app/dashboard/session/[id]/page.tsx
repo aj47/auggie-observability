@@ -25,6 +25,17 @@ export default async function SessionDetailPage({ params }: PageProps) {
   const tools = getSessionTools(id);
   const changedFiles = getSessionChangedFiles(id);
 
+  // Calculate session duration from exchanges
+  const validExchanges = exchanges.filter(e => e.started_at && e.finished_at && e.started_at !== '' && e.finished_at !== '');
+  let sessionDuration = "N/A";
+  if (validExchanges.length > 0) {
+    const firstExchange = validExchanges[0];
+    const lastExchange = validExchanges[validExchanges.length - 1];
+    const durationMs = new Date(lastExchange.finished_at).getTime() - new Date(firstExchange.started_at).getTime();
+    const durationMinutes = Math.round(durationMs / 60000);
+    sessionDuration = durationMinutes > 0 ? `${durationMinutes}m` : `${Math.round(durationMs / 1000)}s`;
+  }
+
   // Group tools by sequence_id for easier display
   const toolsBySequence = tools.reduce((acc, tool) => {
     if (!acc[tool.sequence_id]) {
@@ -88,6 +99,10 @@ export default async function SessionDetailPage({ params }: PageProps) {
               </dd>
             </div>
             <div>
+              <dt className="text-sm font-medium text-gray-500">Duration</dt>
+              <dd className="mt-1 text-sm text-gray-900">{sessionDuration}</dd>
+            </div>
+            <div>
               <dt className="text-sm font-medium text-gray-500">Total Exchanges</dt>
               <dd className="mt-1 text-sm text-gray-900">{exchanges.length}</dd>
             </div>
@@ -126,7 +141,8 @@ export default async function SessionDetailPage({ params }: PageProps) {
                           Exchange #{exchange.sequence_id}
                         </h3>
                         <p className="text-xs text-gray-500 mt-1">
-                          {exchange.started_at && exchange.finished_at
+                          {exchange.started_at && exchange.finished_at &&
+                           exchange.started_at !== '' && exchange.finished_at !== ''
                             ? `Duration: ${Math.round(
                                 (new Date(exchange.finished_at).getTime() -
                                   new Date(exchange.started_at).getTime()) /
@@ -174,26 +190,38 @@ export default async function SessionDetailPage({ params }: PageProps) {
                                 (result.return_code !== null &&
                                   result.return_code !== 0));
 
+                            // Display CLI command for launch-process, otherwise show tool name
+                            const displayName = tool.tool_name === "launch-process" && tool.cli_command
+                              ? tool.cli_command
+                              : tool.tool_name;
+
                             return (
                               <div
                                 key={tool.id}
-                                className="flex items-start gap-2 text-sm"
+                                className="flex flex-col gap-1 text-sm"
                               >
-                                <span
-                                  className={`px-2 py-1 rounded font-mono text-xs ${
-                                    hasError
-                                      ? "bg-red-100 text-red-800"
-                                      : "bg-blue-100 text-blue-800"
-                                  }`}
-                                >
-                                  {tool.tool_name}
-                                </span>
-                                {result && (
-                                  <span className="text-xs text-gray-500">
-                                    {hasError
-                                      ? `Error (code: ${result.return_code || "N/A"})`
-                                      : "Success"}
+                                <div className="flex items-start gap-2">
+                                  <span
+                                    className={`px-2 py-1 rounded font-mono text-xs ${
+                                      hasError
+                                        ? "bg-red-100 text-red-800"
+                                        : "bg-blue-100 text-blue-800"
+                                    }`}
+                                  >
+                                    {tool.tool_name === "launch-process" && tool.cli_command ? "CLI" : tool.tool_name}
                                   </span>
+                                  {result && (
+                                    <span className="text-xs text-gray-500">
+                                      {hasError
+                                        ? `Error (code: ${result.return_code || "N/A"})`
+                                        : "Success"}
+                                    </span>
+                                  )}
+                                </div>
+                                {tool.tool_name === "launch-process" && tool.cli_command && (
+                                  <code className="text-xs text-gray-700 bg-gray-50 px-2 py-1 rounded block overflow-x-auto">
+                                    {tool.cli_command}
+                                  </code>
                                 )}
                               </div>
                             );

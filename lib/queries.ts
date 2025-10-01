@@ -57,7 +57,9 @@ export function getToolUsage(): ToolUsage[] {
       tool_name,
       COUNT(*) as count
     FROM tool_invocations
-    WHERE tool_name != 'unknown' AND tool_name != 'result'
+    WHERE tool_name != 'unknown'
+      AND tool_name != 'result'
+      AND tool_name != 'launch-process'
     GROUP BY tool_name
     ORDER BY count DESC
     LIMIT 20
@@ -306,11 +308,12 @@ export interface SessionTool {
   is_error: number;
   return_code: number;
   output_preview: string;
+  cli_command: string | null;
 }
 
 export function getSessionTools(sessionId: string): SessionTool[] {
   const sql = `
-    SELECT id, sequence_id, tool_name, tool_use_id, is_error, return_code, output_preview
+    SELECT id, sequence_id, tool_name, tool_use_id, is_error, return_code, output_preview, cli_command
     FROM tool_invocations
     WHERE session_id = ?
     ORDER BY sequence_id ASC, id ASC
