@@ -19,7 +19,7 @@
 ## What's New - Visual Tour
 
 ### 1. Tool Error Rates 🔴🟡🟢
-**Location**: Dashboard, after "Top Tools Used"
+**Location**: Dashboard, after "Top CLI Commands"
 
 Shows which tools fail most often:
 - **Green bars**: < 5% error rate (healthy)

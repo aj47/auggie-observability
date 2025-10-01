@@ -1,6 +1,6 @@
 import {
   getSessionsPerDay,
-  getToolUsage,
+  getTopCLICommands,
   getSessionStats,
   getHourlyActivity,
   getDayOfWeekActivity,
@@ -9,7 +9,7 @@ import {
 } from "@/lib/queries";
 import { getManagerInsights } from "@/lib/insights";
 import SessionsChart from "@/components/SessionsChart";
-import ToolUsageChart from "@/components/ToolUsageChart";
+import CLICommandsChart from "@/components/CLICommandsChart";
 import StatsCard from "@/components/StatsCard";
 import HourlyActivityChart from "@/components/HourlyActivityChart";
 import DayOfWeekChart from "@/components/DayOfWeekChart";
@@ -29,7 +29,7 @@ export default async function DashboardPage({ searchParams }: PageProps) {
   const validSessionCount = [30, 50, 100, 0].includes(sessionCount) ? sessionCount : 30;
 
   const sessionsPerDay = getSessionsPerDay();
-  const toolUsage = getToolUsage();
+  const cliCommands = getTopCLICommands(20);
   const stats = getSessionStats();
   const hourlyActivity = getHourlyActivity();
   const dowActivity = getDayOfWeekActivity();
@@ -99,12 +99,12 @@ export default async function DashboardPage({ searchParams }: PageProps) {
 
           <div className="bg-white rounded-lg shadow p-6 border border-gray-200">
             <h2 className="text-xl font-semibold text-gray-900 mb-4">
-              Top Tools Used
+              Top CLI Commands
             </h2>
-            {toolUsage.length > 0 ? (
-              <ToolUsageChart data={toolUsage} />
+            {cliCommands.length > 0 ? (
+              <CLICommandsChart data={cliCommands} />
             ) : (
-              <p className="text-gray-500">No tool usage data available</p>
+              <p className="text-gray-500">No CLI command data available</p>
             )}
           </div>
 

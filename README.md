@@ -81,7 +81,7 @@ The dashboard provides multiple views:
 - **Overview Stats**: Total sessions, exchanges, tool invocations, and average duration
 - **Sessions Per Day**: Bar chart showing activity over the last 30 days
 - **Session Durations**: Scatter plot of session lengths
-- **Top Tools Used**: Most frequently invoked tools
+- **Top CLI Commands**: Most frequently run terminal commands (git, npm, docker, etc.)
 - **Tool Error Rates**: Error rates for tools with 5+ invocations (color-coded by severity)
 - **Activity by Hour**: When you're most active during the day
 - **Activity by Day of Week**: Which days you use Augment most

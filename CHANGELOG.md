@@ -84,7 +84,7 @@ All notable changes to Augment Analytics will be documented in this file.
 - Dashboard with:
   - Sessions per day chart
   - Session durations scatter plot
-  - Top tools used chart
+  - Top CLI commands chart (actual terminal commands)
   - Summary statistics
 - Next.js 15 with React Server Components
 - Tailwind CSS styling

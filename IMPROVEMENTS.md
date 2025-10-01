@@ -75,7 +75,7 @@ The dashboard now includes:
 1. **Original Sections** (improved):
    - Sessions per day (last 30 days)
    - Session durations scatter plot
-   - Top tools used
+   - Top CLI commands (actual terminal commands like git, npm, docker)
 
 2. **New Sections**:
    - Tool error rates with color-coded visualization
